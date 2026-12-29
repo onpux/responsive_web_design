@@ -49,15 +49,13 @@
   function resize() {
     W = window.innerWidth;
     H = window.innerHeight;
-    crosses.innerHTML = '';
+    crosses.replaceChildren();
     const nX = Math.ceil(W / 120);
     const nY = Math.ceil(H / 120);
     for (let i = 0; i < nX; i++) {
       for (let j = 0; j < nY; j++) {
         const cross = document.createElement('div');
         cross.className = 'health-cross';
-        cross.style.left = (i * 120 + 30 * (j%2)) + 'px';
-        cross.style.top = (j * 120) + 'px';
         crosses.appendChild(cross);
       }
     }
@@ -66,69 +64,21 @@
   resize();
 })();
 
-// Health cross style
-(function() {
-  const style = document.createElement('style');
-  style.innerHTML = `
-    #crosses-bg { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 3; pointer-events: none; }
-    .health-cross {
-      position: absolute;
-      width: 32px; height: 32px;
-      background: transparent;
-      z-index: 3;
-      opacity: 0.13;
-      animation: crossPulse 2.5s infinite alternate;
-    }
-    .health-cross::before, .health-cross::after {
-      content: '';
-      position: absolute;
-      background: #00e676;
-      border-radius: 6px;
-    }
-    .health-cross::before {
-      left: 12px; top: 0; width: 8px; height: 32px;
-    }
-    .health-cross::after {
-      left: 0; top: 12px; width: 32px; height: 8px;
-    }
-    @keyframes crossPulse {
-      from { transform: scale(1); opacity: 0.13; }
-      to { transform: scale(1.18); opacity: 0.22; }
-    }
-  `;
-  document.head.appendChild(style);
-})();
-
 // Gallery slider logic
 (function() {
   const slider = document.getElementById('gallery-slider');
   const prevBtn = document.getElementById('prev-btn');
   const nextBtn = document.getElementById('next-btn');
   let scrollAmount = 0;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function scrollGallery(dir) {
     const itemWidth = slider.querySelector('.gallery-item').offsetWidth + 32;
     scrollAmount += dir * itemWidth;
-    slider.scrollTo({ left: scrollAmount, behavior: 'smooth' });
+    slider.scrollTo({
+      left: scrollAmount,
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    });
   }
   prevBtn.addEventListener('click', () => scrollGallery(-1));
   nextBtn.addEventListener('click', () => scrollGallery(1));
-})();
-
-// Animación de agrandado al hacer hover en elementos destacados
-(function() {
-  document.addEventListener('DOMContentLoaded', () => {
-    const highlights = document.querySelectorAll('.highlight, .gallery-item');
-    highlights.forEach(el => {
-      el.addEventListener('mouseover', () => {
-        el.style.transform = 'scale(1.06)';
-        el.style.boxShadow = '0 8px 32px #00e67655';
-        el.style.zIndex = 10;
-      });
-      el.addEventListener('mouseout', () => {
-        el.style.transform = '';
-        el.style.boxShadow = '';
-        el.style.zIndex = '';
-      });
-    });
-  });
 })();

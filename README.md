@@ -22,3 +22,26 @@ You can easily adapt colors, fonts, and layout by editing the `estilos.css` file
 ---
 
 Perfect for learning and practicing modern web design without complications!
+
+## Security model and decisions
+
+This is a static responsive-design demonstration. It has no server-side data
+processing or third-party JavaScript. External images and embeds are limited
+by a meta CSP to the Imgur, YouTube, and Google Docs origins used by the page;
+all other scripts and styles must be same-origin. Links opened in a new tab
+carry `rel="noopener noreferrer"`.
+
+The page retains its remote images and iframe content rather than copying
+third-party media into this repository. These providers can observe visits and
+their embedded content is outside this project's control. Dynamic background
+elements are created with DOM methods; CSS is kept in the stylesheet instead
+of being injected from JavaScript. Smooth scrolling respects reduced-motion
+preferences.
+
+## Verification
+
+Open `index.html` in a browser and run the static security regression check:
+
+```bash
+python -m unittest discover -s tests -v
+```
